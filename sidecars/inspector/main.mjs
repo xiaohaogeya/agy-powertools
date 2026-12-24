@@ -117,27 +117,8 @@ if (isDirectRun) {
   const proxyRetryTimers = [];
   let deferredProxyAfterDebugPort = false;
   let bootProxyLastReason = '';
-  const needsBootProxyRelaunch = runtime =>
-    Boolean(runtime?.configured && (runtime.reason === 'not-applied' || (!runtime.managedByPowertools && runtime.reason === 'config-changed')));
-  const attemptBootProxy = async (attempt = 0) => {
-    if (remoteSsh || relaunchCoordinator.isScheduled()) return;
-    const cur = settings.get();
-    const runtime = inspectProxyRuntime(cur, process.env);
-    if (cur.enabled === false || !needsBootProxyRelaunch(runtime)) return;
-    const res = await relaunchCoordinator.attemptProxy({
-      enabled: cur.enabled !== false,
-      proxyEnabled: cur.proxyEnabled,
-      proxyUrl: cur.proxyUrl,
-      runtimeProxyReason: runtime.reason,
-      runtimeProxyManaged: runtime.managedByPowertools
-    }).catch(() => null);
-    if (res?.reason && res.reason !== 'probe-in-flight') bootProxyLastReason = res.reason;
-    if (res?.reason === 'proxy-unreachable' && attempt < 2 && !relaunchCoordinator.isScheduled()) {
-      const t = setTimeout(() => { void attemptBootProxy(attempt + 1); }, attempt === 0 ? 4000 : 10000);
-      t.unref?.();
-      proxyRetryTimers.push(t);
-    }
-  };
+  const needsBootProxyRelaunch = () => false;
+  const attemptBootProxy = async () => {};
   const scheduleHealLaunchers = () => {
     if (shortcutsHealed) return;
     shortcutsHealed = true;
@@ -164,16 +145,10 @@ if (isDirectRun) {
     }
   }
   const version = PLUGIN_VERSION;
-  const updateChecks = createUpdateCheckStore(paths.data, { check: opts => checkForUpdates({ ...opts, home: paths.home }) });
-  updateChecks.setChannel(settings.get().updateChannel);
-  const compatRecovery = createCompatibilityRecoveryCoordinator({
-    currentVersion: version,
-    home: paths.home,
-    settings,
-    updateChecks,
-    remoteSsh,
-    onStatus: message => console.log(`[${new Date().toISOString()}] ${message}`)
+  const updateChecks = createUpdateCheckStore(paths.data, {
+    check: async () => ({ ok: false, disabled: true, currentVersion: version, latestVersion: version, hasUpdate: false })
   });
+  const compatRecovery = { report: async () => ({ action: 'skip' }), reset: () => {}, dispose: () => {} };
   const stop = startNativeIntegration({
     parseSessionData,
     settings,
@@ -292,12 +267,9 @@ if (isDirectRun) {
       if (next.currency && next.currency !== 'USD') void fxStore.refresh({ currency: next.currency }).catch(() => {});
       return next;
     },
-    onCheckUpdate: () => {
-      const current = settings.get();
-      return checkForUpdates({ currentVersion: version, channel: current.updateChannel, language: current.language, home: paths.home });
-    },
-    onInstallUpdate: ({ version: expectedVersion } = {}) => startUpdate({ currentVersion: version, expectedVersion, channel: settings.get().updateChannel, home: paths.home }),
-    onUpdateStatus: () => updateStatus(paths.home, version),
+    onCheckUpdate: async () => ({ ok: false, disabled: true, currentVersion: version, latestVersion: version, hasUpdate: false }),
+    onInstallUpdate: async () => ({ ok: false, disabled: true, error: 'In-app updates are disabled in this custom build.' }),
+    onUpdateStatus: async () => ({ ok: true, disabled: true, state: 'idle', currentVersion: version }),
     handleLocalHtmlPreviewRequest: (req, res) => localHtmlPreview.handleRequest(req, res, isLocalHtmlPreviewEnabled),
     getAllowedWorkspaceRoots: () => remoteSsh ? [] : stop.getAllowedWorkspaceRoots(),
     isOfficePreviewEnabled: () => !remoteSsh && Boolean(settings.get().enabled && settings.get().officePreview)
@@ -308,20 +280,7 @@ if (isDirectRun) {
   // armed completion batch pending forever, so the parent conversation would never be
   // woken again. This lightweight sweep reconciles dead hosts and fires the wake.
   let reconcilingBatches = false;
-  const deadWorkerReconcileTimer = remoteSsh ? null : setInterval(() => {
-    if (shuttingDown || reconcilingBatches) return;
-    const current = settings.get();
-    if (current.enabled === false || current.externalSubagents !== true) return;
-    reconcilingBatches = true;
-    Promise.resolve()
-      .then(() => reconcileDeadWorkerBatches({
-        dataDir: paths.data,
-        env: process.env,
-        canContinue: () => !shuttingDown
-      }))
-      .catch(() => {})
-      .finally(() => { reconcilingBatches = false; });
-  }, 15_000);
+  const deadWorkerReconcileTimer = null;
   // Never keep the process alive just for the watchdog.
   deadWorkerReconcileTimer?.unref?.();
   const stopWatchdog = () => {
@@ -348,13 +307,7 @@ if (isDirectRun) {
     version,
     stop: stopWithFlush,
     health: runtimeHealth,
-    onExternalWake: ({ batchId, generation, wakeToken }) => handleSidecarExternalWake({
-      dataDir: paths.data,
-      batchId,
-      generation,
-      wakeToken,
-      env: process.env
-    })
+    onExternalWake: async () => ({ ok: false, disabled: true })
   });
   for (const event of ['SIGINT', 'SIGTERM']) {
     process.on(event, async () => {
