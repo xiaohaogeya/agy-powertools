@@ -80,19 +80,22 @@ test('hooks.json and mcp_config.json unregister external subagent hooks and MCP 
   assert.deepEqual(mcp.mcpServers, {});
 });
 
-test('native-ui.js defines always-visible ComposerTokenBar with fixed min-widths and keeps original footer icons', () => {
+test('native-ui.js defines flat ComposerTokenBar and ComposerQuotaLeft with fixed min-widths', () => {
   const src = readFileSync(new URL('../lib/native-ui.js', import.meta.url), 'utf8');
   assert.ok(src.includes('function ComposerTokenBar('));
   assert.ok(src.includes("'data-testid': 'agy-composer-token-bar'"));
-  assert.ok(src.includes('.agy-token-bar-val[data-metric="ctx"]{min-width:118px}'));
-  assert.ok(src.includes('.agy-token-bar-val[data-metric="cache"]{min-width:44px}'));
-  assert.ok(src.includes('.agy-token-bar-val[data-metric="speed"]{min-width:58px}'));
-  assert.ok(src.includes('.agy-token-bar-val[data-metric="quota"]{min-width:68px}'));
+  assert.ok(src.includes("'data-testid': 'agy-token-bar-cache-row'"));
+  assert.ok(src.includes('.agy-token-bar-used{'));
+  assert.ok(src.includes('.agy-token-bar-ctok{color:var(--muted-foreground);min-width:34px;text-align:right}'));
+  assert.ok(src.includes('.agy-token-bar-cpct{color:var(--foreground);min-width:34px;text-align:right}'));
+  assert.ok(src.includes('function ComposerQuotaLeft('));
+  assert.ok(src.includes("'data-testid': 'agy-composer-quota-left'"));
+  assert.ok(src.includes('.agy-quota-left-label{display:inline-flex;align-items:center;gap:3px;min-width:78px;justify-content:flex-start}'));
+  assert.ok(src.includes('resolveComposerQuotaItems(label, \'both\')'));
   assert.ok(src.includes('tabular-nums'));
-  // Original 3 footer icons retained
+  // Original footer icons retained
   assert.ok(src.includes("'data-testid': 'agy-context-ring-trigger'"));
   assert.ok(src.includes("'data-testid': 'agy-speed-stats-trigger'"));
-  assert.ok(src.includes("'data-testid': 'agy-composer-quota-trigger'"));
   // Disabled auto update & account switcher
   assert.ok(src.includes('const autoUpdateEnabled = () => false;'));
   assert.ok(src.includes('const switcherActive = false;'));
