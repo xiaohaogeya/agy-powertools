@@ -89,7 +89,10 @@ test('native-ui.js defines interactive ComposerTokenBar, inline multi-group quot
   assert.ok(src.includes("'data-testid': 'agy-composer-quota-strip'"));
   assert.ok(src.includes('function resolveAllQuotaGroups('));
   assert.ok(src.includes('.agy-token-bar-used{'));
-  assert.ok(src.includes('flex-wrap:wrap'));
+  assert.ok(src.includes('flex-wrap:nowrap'));
+  assert.ok(src.includes("'agy-composer-quota-line'"));
+  assert.ok(src.includes('.agy-quota-bottom-line{'));
+  assert.ok(!src.includes('agy-quota-inline-bar'));
   assert.ok(src.includes('function QuotaBrandIcon('));
   assert.ok(src.includes("'data-testid': 'agy-quota-icon-antigravity'"));
   assert.ok(src.includes("'data-testid': 'agy-quota-icon-claude'"));
