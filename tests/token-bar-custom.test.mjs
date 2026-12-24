@@ -80,7 +80,7 @@ test('hooks.json and mcp_config.json unregister external subagent hooks and MCP 
   assert.deepEqual(mcp.mcpServers, {});
 });
 
-test('native-ui.js defines Sci-Fi HUD ComposerTokenBar, removes bottom quota line, and keeps inline quota strip', () => {
+test('native-ui.js defines Sci-Fi HUD ComposerTokenBar, model chip + thinking bars, HUD model dropdown, and dual HUD Quota Pods', () => {
   const src = readFileSync(new URL('../lib/native-ui.js', import.meta.url), 'utf8');
   assert.ok(src.includes('function ComposerTokenBar('));
   assert.ok(src.includes("'data-testid': 'agy-composer-token-bar'"));
@@ -102,11 +102,21 @@ test('native-ui.js defines Sci-Fi HUD ComposerTokenBar, removes bottom quota lin
   assert.ok(!src.includes('agy-composer-quota-line'));
   assert.ok(!src.includes('agy-quota-bottom-line'));
   assert.ok(!src.includes('agy-quota-inline-bar'));
+  // Model selector chip + 1-4 thinking energy bars + HUD dropdown panel
+  assert.ok(src.includes('data-agy-model-family'));
+  assert.ok(src.includes('data-agy-model-depth'));
+  assert.ok(src.includes('[data-testid="model-selector-trigger"][data-agy-model-depth="4"]::after'));
+  assert.ok(src.includes('[data-testid="model-selector-panel"], .agy-hud-model-panel'));
+  assert.ok(src.includes('agy-hud-model-panel'));
+  // Dual HUD Quota Pods
   assert.ok(src.includes("'data-testid': 'agy-composer-quota-strip'"));
+  assert.ok(src.includes('agy-quota-pod'));
+  assert.ok(src.includes('agy-quota-pod-bar'));
+  assert.ok(src.includes('agy-quota-pod-fill'));
   assert.ok(src.includes('function QuotaBrandIcon('));
   assert.ok(src.includes("'data-testid': 'agy-quota-icon-antigravity'"));
   assert.ok(src.includes("'data-testid': 'agy-quota-icon-claude'"));
-  assert.ok(src.includes('.agy-composer-footer > [data-agy-powertools-root="ring"]{margin-left:auto;margin-right:4px;flex-shrink:0}'));
+  assert.ok(src.includes('.agy-composer-footer > [data-agy-powertools-root="ring"]{margin-left:auto;margin-right:6px;flex-shrink:0}'));
   assert.ok(src.includes('actualTokenBars >= expectedTokenBars') || src.includes('actualTokenBars>=expectedTokenBars'));
   assert.ok(!src.includes("const actualRings = document.querySelectorAll('[data-testid=\"agy-context-ring-trigger\"]').length;"));
   assert.ok(src.includes('tabular-nums'));
