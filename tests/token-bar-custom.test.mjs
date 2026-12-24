@@ -90,7 +90,8 @@ test('native-ui.js defines interactive ComposerTokenBar, inline multi-group quot
   assert.ok(src.includes('function resolveAllQuotaGroups('));
   assert.ok(src.includes('.agy-token-bar-used{'));
   assert.ok(src.includes('flex-wrap:wrap'));
-  assert.ok(src.includes('renderRoot(model, anchor.parentElement, anchor,'));
+  assert.ok(src.includes('renderRoot(model, anchor.parentElement, anchor.nextSibling,'));
+  assert.ok(src.includes("rawLabel.replace(/\\/GPT\\b/i, '')"));
   assert.ok(src.includes('function needsBackgroundQuotaSync() {\n      return Boolean(options.enabled);\n    }'));
   assert.ok(src.includes('actualTokenBars >= expectedTokenBars') || src.includes('actualTokenBars>=expectedTokenBars'));
   assert.ok(!src.includes("const actualRings = document.querySelectorAll('[data-testid=\"agy-context-ring-trigger\"]').length;"));
