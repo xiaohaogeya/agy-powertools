@@ -85,7 +85,9 @@ test('native-ui.js defines Sci-Fi HUD ComposerTokenBar, model chip + thinking ba
   const src = readFileSync(new URL('../lib/native-ui.js', import.meta.url), 'utf8');
   assert.ok(src.includes('function ComposerTokenBar('));
   assert.ok(src.includes("'data-testid': 'agy-composer-token-bar'"));
-  assert.ok(src.includes('backdrop-filter:blur(12px)'));
+  assert.ok(!src.includes('backdrop-filter:blur(12px)'));
+  assert.ok(src.includes('backdrop-filter:blur(16px)'));
+  assert.ok(src.includes('setInterval(periodicRefresh, 6000)'));
   assert.ok(src.includes('--agy-hud-accent:#0284C7'));
   assert.ok(src.includes('--agy-hud-accent:#00E5FF'));
   assert.ok(src.includes('@keyframes agy-hud-shimmer'));
