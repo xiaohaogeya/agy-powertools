@@ -80,22 +80,21 @@ test('hooks.json and mcp_config.json unregister external subagent hooks and MCP 
   assert.deepEqual(mcp.mcpServers, {});
 });
 
-test('native-ui.js defines 2-row ComposerTokenBar with speed and ComposerQuotaLeft with background quota sync', () => {
+test('native-ui.js defines 2-row ComposerTokenBar with speed and 5h/weekly quota without unsafe footer injection', () => {
   const src = readFileSync(new URL('../lib/native-ui.js', import.meta.url), 'utf8');
   assert.ok(src.includes('function ComposerTokenBar('));
   assert.ok(src.includes("'data-testid': 'agy-composer-token-bar'"));
   assert.ok(src.includes("'data-testid': 'agy-token-bar-cache-btn'"));
   assert.ok(src.includes("'data-testid': 'agy-token-bar-speed'"));
+  assert.ok(src.includes("'data-testid': 'agy-token-bar-quota'"));
   assert.ok(src.includes('.agy-token-bar-used{'));
   assert.ok(src.includes('flex-wrap:nowrap'));
-  assert.ok(src.includes('function ComposerQuotaLeft('));
-  assert.ok(src.includes("'data-testid': 'agy-composer-quota-left'"));
-  assert.ok(src.includes('.agy-quota-left-label{display:inline-flex;align-items:center;gap:3px;min-width:78px;justify-content:flex-start}'));
   assert.ok(src.includes("resolveComposerQuotaItems(label, 'both')"));
   assert.ok(src.includes('function needsBackgroundQuotaSync() {\n      return Boolean(options.enabled);\n    }'));
   assert.ok(src.includes('const showContext = false;'));
   assert.ok(src.includes('const showSpeed = false;'));
   assert.ok(src.includes('tabular-nums'));
+  assert.ok(!src.includes("let quotaLeftKey = quotaLeftKeys.get(card);"));
   // Disabled auto update & account switcher
   assert.ok(src.includes('const autoUpdateEnabled = () => false;'));
   assert.ok(src.includes('const switcherActive = false;'));
