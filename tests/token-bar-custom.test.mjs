@@ -82,11 +82,11 @@ test('hooks.json and mcp_config.json unregister external subagent hooks and MCP 
 
 test('native-ui.js defines 2-row ComposerTokenBar with speed and 5h/weekly quota without unsafe footer injection', () => {
   const src = readFileSync(new URL('../lib/native-ui.js', import.meta.url), 'utf8');
-  assert.ok(src.includes('function ComposerTokenBar('));
-  assert.ok(src.includes("'data-testid': 'agy-composer-token-bar'"));
-  assert.ok(src.includes("'data-testid': 'agy-token-bar-cache-btn'"));
-  assert.ok(src.includes("'data-testid': 'agy-token-bar-speed'"));
-  assert.ok(src.includes("'data-testid': 'agy-token-bar-quota'"));
+  assert.ok(src.includes("'composer-token-bar-dom'"));
+  assert.ok(src.includes("'agy-composer-token-bar'"));
+  assert.ok(src.includes("'agy-token-bar-cache-btn'"));
+  assert.ok(src.includes("'agy-token-bar-speed'"));
+  assert.ok(src.includes("'agy-token-bar-quota'"));
   assert.ok(src.includes('.agy-token-bar-used{'));
   assert.ok(src.includes('flex-wrap:nowrap'));
   assert.ok(src.includes("resolveComposerQuotaItems(label, 'both')"));
