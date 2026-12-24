@@ -80,30 +80,36 @@ test('hooks.json and mcp_config.json unregister external subagent hooks and MCP 
   assert.deepEqual(mcp.mcpServers, {});
 });
 
-test('native-ui.js defines interactive ComposerTokenBar, inline multi-group quota strip left of model selector, and token bar health check', () => {
+test('native-ui.js defines Sci-Fi HUD ComposerTokenBar, removes bottom quota line, and keeps inline quota strip', () => {
   const src = readFileSync(new URL('../lib/native-ui.js', import.meta.url), 'utf8');
   assert.ok(src.includes('function ComposerTokenBar('));
   assert.ok(src.includes("'data-testid': 'agy-composer-token-bar'"));
-  assert.ok(src.includes("'data-testid': 'agy-token-bar-cache-btn'"));
-  assert.ok(src.includes("'data-testid': 'agy-token-bar-speed'"));
-  assert.ok(src.includes("'data-testid': 'agy-composer-quota-strip'"));
-  assert.ok(src.includes('function resolveAllQuotaGroups('));
-  assert.ok(src.includes('.agy-token-bar-used{'));
-  assert.ok(src.includes('flex-wrap:nowrap'));
-  assert.ok(src.includes("'agy-composer-quota-line'"));
-  assert.ok(src.includes('.agy-quota-bottom-line{'));
+  assert.ok(src.includes('backdrop-filter:blur(12px)'));
+  assert.ok(src.includes('--agy-hud-accent:#0284C7'));
+  assert.ok(src.includes('--agy-hud-accent:#00E5FF'));
+  assert.ok(src.includes('@keyframes agy-hud-shimmer'));
+  assert.ok(src.includes('@keyframes agy-hud-breathe'));
+  assert.ok(src.includes('@keyframes agy-hud-wave'));
+  assert.ok(src.includes('repeating-linear-gradient(90deg'));
+  assert.ok(src.includes('prefers-reduced-motion:reduce'));
+  assert.ok(src.includes("'data-testid': 'agy-token-bar-toggle'"));
+  assert.ok(src.includes('agy-powertools-hud-collapsed'));
+  assert.ok(src.includes("'data-testid': 'agy-hud-cache-led'"));
+  assert.ok(src.includes('function SpeedWaveIcon('));
+  assert.ok(src.includes("'data-testid': 'agy-token-bar-compact-btn'"));
+  assert.ok(src.includes("triggerCompactInCard(card)"));
+  assert.ok(src.includes("'/compact'"));
+  assert.ok(!src.includes('agy-composer-quota-line'));
+  assert.ok(!src.includes('agy-quota-bottom-line'));
   assert.ok(!src.includes('agy-quota-inline-bar'));
+  assert.ok(src.includes("'data-testid': 'agy-composer-quota-strip'"));
   assert.ok(src.includes('function QuotaBrandIcon('));
   assert.ok(src.includes("'data-testid': 'agy-quota-icon-antigravity'"));
   assert.ok(src.includes("'data-testid': 'agy-quota-icon-claude'"));
   assert.ok(src.includes('.agy-composer-footer > [data-agy-powertools-root="ring"]{margin-left:auto;margin-right:4px;flex-shrink:0}'));
-  assert.ok(src.includes('const footerRight = footer?.lastElementChild || null;'));
-  assert.ok(src.includes("rawLabel.replace(/\\/GPT\\b/i, '')"));
-  assert.ok(src.includes('function needsBackgroundQuotaSync() {\n      return Boolean(options.enabled);\n    }'));
   assert.ok(src.includes('actualTokenBars >= expectedTokenBars') || src.includes('actualTokenBars>=expectedTokenBars'));
   assert.ok(!src.includes("const actualRings = document.querySelectorAll('[data-testid=\"agy-context-ring-trigger\"]').length;"));
   assert.ok(src.includes('tabular-nums'));
-  // Disabled auto update & account switcher
   assert.ok(src.includes('const autoUpdateEnabled = () => false;'));
   assert.ok(src.includes('const switcherActive = false;'));
 });
